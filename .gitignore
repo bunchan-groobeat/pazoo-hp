@@ -37,6 +37,8 @@ assets/img/main/mv-jb64-inside.webp
 assets/img/main/mv-jb64-rear.webp
 assets/img/main/mv-jb64-detail.webp
 assets/img/service/maintenance.webp
-assets/img/service/order.webp
-assets/img/service/coating.webp
 assets/img/service/repair.webp
+# ★2026-09-28 order.webp・coating.webp は order.html が使っている（9/18 0e2b615 で採用・同日ここで除外して404になっていた）ので除外を外した
+
+# 2026-09-28 本番用の組み立て結果（tools/build-prod.mjs が作る・Pages に出さない）
+prod/
