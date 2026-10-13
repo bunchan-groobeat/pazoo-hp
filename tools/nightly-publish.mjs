@@ -85,4 +85,7 @@ try {
   log("🔴 " + msg);
   addLine(`■ Pazoo在庫 本番反映が止まった：${msg}（前日の在庫のまま・48時間で在庫欄が隠れる）`);
 }
-process.exit(0);
+// ★2026-10-14：fetch の後すぐ process.exit(0) すると Windows の node が終了時に
+//   「Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)」で落ち、exit が負の数になる（配置は済んでいる）。
+//   少し待ってから抜ける。自然に終われる時は unref で先に終わる。
+setTimeout(() => process.exit(0), 1500).unref();
