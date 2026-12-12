@@ -18,6 +18,39 @@ const JSONP = "C:/HQ/projects/pazoo-hp/data/stock_latest.json";
 const WRITE = process.argv.includes("--write");
 /* --notify＝夜間用。本番へは書かず、要るときだけ社長のLINEに1行足す（2026-09-09 社長決定「2」） */
 const NOTIFY = process.argv.includes("--notify");
+/* --skip-new＝名前の決まっていない新しい車は載せない（2026-09-29 社長決定「在庫①」＝夜間に本番配置まで任せる）。
+   仮名（【要確認】）を客に見せないための形。名前は data/stock_names.json に書けば次の晩から載る：
+     { "<グーネットの車両ID21桁>": { "name": "ルノー カングー アクティフ", "badge": null } }   badge は "Jimny" / "Classic" / null */
+const SKIP_NEW = process.argv.includes("--skip-new");
+/* --auto-name＝新しい車も即日載せる。名前は「メーカー 車種 グレード」に自動で整える（【要確認】は付けない）。
+   2026-09-29 オーナー様「グーの更新そのまま載せていい。最新の情報の方が大事」（社長経由）。
+   グーネットの見出しは売り文句まで続く（「カングー アクティフ ラプター塗装！！」）のでカードに合わせて切る。
+   直したい名前は data/stock_names.json に書く（サイトの名前より優先） */
+const AUTO_NAME = process.argv.includes("--auto-name");
+const MAKER = [
+  [/^ジムニー|^キャリイ|^エブリイ|^スイフト|^ハスラー|^ワゴンＲ|^ワゴンR|^アルト|^スペーシア|^ソリオ|^エスクード/, "スズキ"],
+  [/^プリウス|^アクア|^ハイエース|^ランドクルーザー|^ランクル|^カローラ|^ヴォクシー|^ノア|^アルファード|^ハイラックス|^クラウン|^シエンタ|^ヤリス|^ＦＪ|^FJ/, "トヨタ"],
+  [/^カングー|^トゥインゴ|^ルーテシア/, "ルノー"],
+  [/^ジープ|^ラングラー|^チェロキー|^グランドワゴニア/, ""],
+  [/^Ｎ－ＢＯＸ|^N-BOX|^フィット|^ステップワゴン|^フリード|^アクティ|^バモス/, "ホンダ"],
+  [/^セレナ|^エクストレイル|^ノート|^デイズ|^サファリ|^テラノ|^キックス/, "日産"],
+  [/^パジェロ|^デリカ|^ｅＫ|^eK|^タウンボックス/, "三菱"],
+  [/^ハイゼット|^タント|^ムーヴ|^ミラ|^タフト|^コペン|^アトレー|^ロッキー/, "ダイハツ"],
+  [/^フォレスター|^インプレッサ|^レガシィ|^サンバー|^ＸＶ|^XV/, "スバル"],
+  [/^ＣＸ|^CX|^デミオ|^ロードスター|^ボンゴ|^ＭＰＶ/, "マツダ"],
+];
+const STOPWORD = /[！!]|ＷＤ|WD|ＤＷ|ＭＴ|MT|ＡＴ|オートマ|ナビ|エアコン|パワ|リフト|タイヤ|バンパー|マフラー|アルミ|グリル|保証|付き|社外|純正|地デジ|塗装|ワンオーナー|禁煙|車検|ＥＴＣ|ETC|ドア/;
+const z2h = (t) => t.replace(/[Ａ-Ｚａ-ｚ０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/－/g, "-");
+const autoName = (title) => {
+  const w = String(title).trim().split(/\s+/);
+  const out = [w[0]];
+  for (const x of w.slice(1, 3)) { if (STOPWORD.test(x)) break; out.push(x); }
+  const mk = (MAKER.find(([re]) => re.test(w[0])) || [null, null])[1];
+  return z2h((mk ? mk + " " : "") + out.join(" "));
+};
+const NAMESP = "C:/HQ/projects/pazoo-hp/data/stock_names.json";
+let NAMES = {};
+try { NAMES = JSON.parse(fs.readFileSync(NAMESP, "utf8")); } catch { NAMES = {}; }
 
 const idOf = (url) => (String(url).match(/(\d{21})\.html/) || [])[1] || null;
 const jstNow = () => new Date(Date.now() + 9 * 3600 * 1000);
@@ -58,6 +91,11 @@ for (const m of block.matchAll(/\{name:"([^"]*)"[\s\S]*?badge:(null|"[^"]*")[\s\
   const id = idOf(m[3]);
   if (id) kept.set(id, { name: m[1], badge: m[2] });
 }
+// 台帳（stock_names.json）の名前を足す。★台帳が正（サイトの名前より優先＝直したい時はここに書く）
+for (const [id, v] of Object.entries(NAMES)) {
+  if (!/^\d{21}$/.test(id) || !v || !v.name) continue;
+  kept.set(id, { name: v.name, badge: v.badge ? JSON.stringify(v.badge) : (kept.get(id)?.badge ?? "null") });
+}
 
 // 並び順は「ジムニー → 旧車 → その他」に固定する。グーネットの並び順のままだとジムニーが分かれ、
 // 「ジムニー買うなら、Pazoo.」の店に見えなくなるため（2026-09-04）。
@@ -70,10 +108,10 @@ const rank = (id) => {
 stock.cars.sort((a, b) => rank(a.id) - rank(b.id));
 
 const news = [];
-const rows = stock.cars.map((c) => {
+const rows = stock.cars.filter((c) => !(SKIP_NEW && !kept.get(c.id))).map((c) => {
   const k = kept.get(c.id);
   if (!k) news.push(c);
-  const name = k ? k.name : `${tempName(c.name)}【要確認】`;
+  const name = k ? k.name : AUTO_NAME ? autoName(c.name) : `${tempName(c.name)}【要確認】`;
   const badge = k ? k.badge : "null";
   return `      {name:${q(name)}, year:${q(toYear(c.year))}, km:${q(toKm(c.km))}, price:${q(c.priceTotal)}, shaken:${q(toShaken(c.shaken))}, badge:${badge}, repair:${q(toRepair(c.repair))},
        photo:${q(bigPhoto(c.photo))},
@@ -92,7 +130,15 @@ ${rows.join(",\n")}
   };`;
 
 console.log(`在庫 ${stock.cars.length}台（取得 ${stock.checkedAt}）／更新日 ${updated}`);
-if (news.length) {
+const waiting = SKIP_NEW ? stock.cars.filter((c) => !kept.get(c.id)) : [];
+if (waiting.length) {
+  console.log(`⏸ 名前待ちで載せなかった車 ${waiting.length}台（data/stock_names.json に名前を書けば次から載る）:`);
+  waiting.forEach((c) => console.log(`   - ${c.id}  ${tempName(c.name)}  ${c.url}`));
+}
+if (news.length && AUTO_NAME) {
+  console.log(`🆕 新しく入った車 ${news.length}台＝自動で名前を付けて載せた（直すなら data/stock_names.json）:`);
+  news.forEach((c) => console.log(`   + ${c.id}  ${autoName(c.name)}  ← ${c.name}`));
+} else if (news.length) {
   console.log("🔴 新しく入った車＝仮の名前で入れた。公開前に必ず直すこと:");
   news.forEach((c) => console.log(`   - ${tempName(c.name)}【要確認】  ${c.url}`));
 }

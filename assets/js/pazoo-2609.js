@@ -135,7 +135,7 @@
 
   /* 在庫（2026-09-02 グーネット掲載の実在庫6台） */
   var STOCK = {
-    updated: "2026.09.18",
+    updated: "2026.12.12",
     cars: [
       {name:"スズキ ジムニー ランドベンチャー", year:1997, km:20.3, price:75, shaken:"車検なし", badge:"Jimny", repair:"修復歴あり",
        photo:"https://picture1.goo-net.com/7000902905/30240807/J/70009029053024080700100.jpg",
@@ -143,15 +143,30 @@
       {name:"スズキ ジムニー XL", year:1997, km:14.6, price:103, shaken:"車検2026年12月まで", badge:"Jimny", repair:null,
        photo:"https://picture1.goo-net.com/7000902905/30260716/J/70009029053026071600100.jpg",
        url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290530260716001.html"},
-      {name:"ジープ・グランドワゴニア", year:1990, km:null, price:407.5, shaken:"車検なし", badge:"Classic", repair:null,
+      {name:"ジープ・グランドワゴニア", year:1990, km:null, price:404.9, shaken:"車検なし", badge:"Classic", repair:null,
        photo:"https://picture1.goo-net.com/7000902905/30260420/J/70009029053026042000100.jpg",
        url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290530260420001.html"},
-      {name:"トヨタ プリウス S", year:2016, km:15.5, price:120, shaken:"車検なし", badge:null, repair:null,
-       photo:"https://picture1.goo-net.com/7000902905/20260321/J/70009029052026032100100.jpg",
-       url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290520260321001.html"},
-      {name:"スズキ キャリイトラック", year:2015, km:2.2, price:77, shaken:"車検2028年6月まで", badge:null, repair:null,
-       photo:"https://picture1.goo-net.com/7000902905/30260518/J/70009029053026051800100.jpg",
-       url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290530260518001.html"}
+      {name:"トヨタ クラウンステーションワゴン ロイヤルサルーン", year:1998, km:20.5, price:185.7, shaken:"車検2027年2月まで", badge:null, repair:null,
+       photo:"https://picture1.goo-net.com/7000902905/30260930/J/70009029053026093000100.jpg",
+       url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290530260930001.html"},
+      {name:"スズキ ジムニー XLリミテッド", year:1998, km:10.9, price:93, shaken:"車検なし", badge:null, repair:null,
+       photo:"https://picture1.goo-net.com/7000902905/30261015/J/70009029053026101500100.jpg",
+       url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290530261015001.html"},
+      {name:"トヨタ アクア S", year:2012, km:11.6, price:60, shaken:"車検なし", badge:null, repair:null,
+       photo:"https://picture1.goo-net.com/7000902905/30260930/J/70009029053026093000200.jpg",
+       url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290530260930002.html"},
+      {name:"パオ ベースグレード", year:1989, km:18, price:124.7, shaken:"車検なし", badge:null, repair:null,
+       photo:"https://picture1.goo-net.com/7000902905/30261127/J/70009029053026112700100.jpg",
+       url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290530261127001.html"},
+      {name:"スズキ ジムニー XG", year:2012, km:8.2, price:150, shaken:"車検なし", badge:null, repair:null,
+       photo:"https://picture1.goo-net.com/7000902905/30261130/J/70009029053026113000100.jpg",
+       url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290530261130001.html"},
+      {name:"キャデラックセビル エレガンテ", year:1979, km:null, price:307.3, shaken:"車検なし", badge:null, repair:null,
+       photo:"https://picture1.goo-net.com/7000902905/30261127/J/70009029053026112700200.jpg",
+       url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290530261127002.html"},
+      {name:"クアトロポルテ S Q4", year:2018, km:7.4, price:420, shaken:"車検2027年4月まで", badge:null, repair:null,
+       photo:"https://picture1.goo-net.com/7000902905/30261202/J/70009029053026120200100.jpg",
+       url:"https://www.goo-net.com/usedcar/spread/goo/11/700090290530261202001.html"}
     ]
   };
 

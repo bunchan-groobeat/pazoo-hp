@@ -154,6 +154,9 @@ fs.writeFileSync(path.join(OUT, "_htaccess_pazoo.txt"),
   "\n" + fs.readFileSync(path.join(FORMTPL, "htaccess.txt"), "utf8") +
   "# ==== END pazoo ====\n");
 
+/* ---- 8) GA4 計測タグ（2026-10-13 社長「GA4やろう」・プロパティ 558673004）。本番だけに入れる＝制作版の確認アクセスを数えない ---- */
+execSync(`"${process.execPath}" C:/HQ/projects/_shared/keisoku/inject-ga4.mjs "${OUT}" G-J9PPTC8903`, { stdio: "inherit" });
+
 /* ---- 点検（1つでも外れたら止める） ---- */
 const all = []; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p) : all.push(p); } })(OUT);
 const text = all.filter((f) => /\.(html|xml|txt|js|css)$/.test(f)).map((f) => [f, fs.readFileSync(f, "utf8")]);

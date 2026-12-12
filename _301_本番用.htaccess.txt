@@ -1,15 +1,27 @@
-# CarShop Pazoo 入れ替え用 301リダイレクト — 2026-09-09 太郎
+# CarShop Pazoo 入れ替え用 .htaccess（301リダイレクト＋URLの正規化）— 2026-09-09 太郎／2026-10-03 改訂（判定役）
 # 置き場所: pazoo.co.jp のドキュメントルート直下 .htaccess
+#   ★build-prod.mjs が prod/_htaccess_pazoo.txt に包み、_deploy_prod.sh がエックスサーバーの .htaccess の末尾に足す
+#     （BEGIN pazoo〜END pazoo の塊は毎回消してから足す＝夜間の自動配置で何度流しても二重にならない）
 # 旧URL一覧は 2026-09-09 に pazoo.co.jp/sitemap.xml を実測して作成（旧11URL）。
-# ★現行 sitemap の lastmod は 2022-12-01（約6年放置の裏付け）。
+#   ★2026-10-03 再実測＝page-sitemap.xml の11件＋各ページのリンクから採取した WordPress の残り（wp-json・xmlrpc・feed 等）
+#     ＝旧URL 31件。照合＝node _tools/test301.mjs _301_本番用.htaccess.txt _tools/old-urls_2026-10-03.txt（未カバー0件）
+# ★現行 sitemap の lastmod は 2022-12-01（約4年放置の裏付け）。
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
-# --- 階層が深いものを先に書く（順序が逆だと /order/ に飲まれる）---
+# --- 0) URLの正規化（2026-10-03 追加）------------------------------------
+# 現行（ロリポップ）の実測＝http は 301 で https へ／www は 301 で www無しへ。新サーバーでも同じ形を守る。
+# ★エックスサーバーの初期 .htaccess に https 転送が入っている保証は無い（中身を見ていない）ので、ここで自前で持つ。
+RewriteCond %{HTTPS} !=on
+RewriteRule ^(.*)$ https://pazoo.co.jp/$1 [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.pazoo\.co\.jp$ [NC]
+RewriteRule ^(.*)$ https://pazoo.co.jp/$1 [R=301,L]
+
+# --- 1) 階層が深いものを先に書く（順序が逆だと /order/ に飲まれる）---
 RewriteRule ^order/insurance/?$   /order-insurance.html  [R=301,L]
 
-# --- 旧WordPress（ディレクトリ型） → 新（.html）---
+# --- 2) 旧WordPress（ディレクトリ型） → 新（.html）---
 RewriteRule ^coating/?$           /coating.html          [R=301,L]
 RewriteRule ^companyoutline/?$    /companyoutline.html   [R=301,L]
 RewriteRule ^contact/?$           /contact.html          [R=301,L]
@@ -18,16 +30,36 @@ RewriteRule ^order/?$             /order.html            [R=301,L]
 RewriteRule ^privacy/?$           /privacy.html          [R=301,L]
 RewriteRule ^repair-paint/?$      /repair-paint.html     [R=301,L]
 
-# --- テーマ由来の重複URL ---
+# --- 3) テーマ由来の重複URL ---
 RewriteRule ^lightning-ja/contact/?$  /contact.html      [R=301,L]
 
-# --- /used-car/ はトップの在庫欄へ（社長決定 2026-09-11）。#を%23にさせないため NE ---
+# --- 4) /used-car/ はトップの在庫欄へ（社長決定 2026-09-11）。#を%23にさせないため NE（必須）---
 RewriteRule ^used-car/?$          /#stock                [R=301,NE,L]
 
 RewriteRule ^sitemap-page/?$      /                      [R=301,L]
 
-# --- WordPressの残骸 ---
+# --- 5) 旧サイトマップ類（All in One SEO が出していたもの・2026-10-03 追加）---
+RewriteRule ^page-sitemap\.xml$   /sitemap.xml           [R=301,L]
+RewriteRule ^wp-sitemap.*\.xml$   /sitemap.xml           [R=301,L]
+RewriteRule ^sitemap_index\.xml$  /sitemap.xml           [R=301,L]
+RewriteRule ^sitemap\.rss$        /sitemap.xml           [R=301,L]
+RewriteRule ^default-sitemap\.xsl$ /                     [R=301,L]
+
+# --- 6) WordPressの残骸（2026-10-03 に J-DRY の型へ揃えて追加）---
 RewriteRule ^feed/?$              /                      [R=301,L]
+RewriteRule ^comments/feed/?$     /                      [R=301,L]
 RewriteRule ^wp-content/          /                      [R=301,L]
 RewriteRule ^wp-includes/         /                      [R=301,L]
+RewriteRule ^wp-json              /                      [R=301,QSD,L]
+RewriteRule ^xmlrpc\.php$         /                      [R=301,QSD,L]
+RewriteRule ^wp-admin/?           /                      [R=301,L]
+RewriteRule ^wp-login\.php$       /                      [R=301,L]
 </IfModule>
+
+# --- 7) 静的サイトなので index.html を既定にする ---
+DirectoryIndex index.html
+
+# ★切替後に必ず実測すること（jissoku-kensho）:
+#   curl -sI https://pazoo.co.jp/used-car/ | grep -i location
+#   → 「Location: https://pazoo.co.jp/#stock」（%23 が出たら NE が効いていない＝🔴）
+#   curl -sI http://pazoo.co.jp/ ／ curl -sI https://www.pazoo.co.jp/ → どちらも 301 で https://pazoo.co.jp/ へ

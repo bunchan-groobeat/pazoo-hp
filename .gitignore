@@ -42,3 +42,14 @@ assets/img/service/repair.webp
 
 # 2026-09-28 本番用の組み立て結果（tools/build-prod.mjs が作る・Pages に出さない）
 prod/
+# 2026-09-28 本番配置スクリプト（サーバーの置き場所が書いてある・Pages に出さない）
+_deploy_prod.sh
+# 2026-09-28 検品のスクショ・出力（*.md 以外も公開されうるので除外）
+_kenpin_20260928/
+# ★2026-09-28 検品：repair-paint.html は -v2 版を使っていて、この2枚（110KB）はどこからも呼ばれていない。ローカルには残し配信しない
+assets/img/service/repair-shop.webp
+assets/img/service/repair-spray.webp
+# 2026-12-13 サーバーへのつなぎ方が書いてある道具（公開リポジトリに出さない）
+_put_gsc_file.sh
+_make-honban.sh
+_tools/backup-lolipop.sh
